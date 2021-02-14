@@ -1,11 +1,10 @@
-Asterisk SIP server
-
+# Asterisk SIP server
 This guide assumes you run HomeAssistant in Docker, imho the best way to run it (;-)
 
-Update docker-compose.yml file
+## Update `docker-compose.yml` file
+Add the following to your `docker-compose` file
 
-Add the following to your docker-compose file
-
+```
   asterisk:
     image: asterisk:testing
     network_mode: "host"
@@ -13,18 +12,17 @@ Add the following to your docker-compose file
      - "./asterisk/conf:/etc/asterisk"
     labels:
      - "traefik.enable=false"
-SSL certificates
+```
 
+## SSL certificates
 TODO: how to create SSL certificates so that you can use chome audio (only works if using https and wss)
 
-Configuration
-
+## Configuration
 Asterisks needs the following 5 files to work:
 
-sip.conf
-
+### sip.conf
 Provides general configuration like IP-address and all allowed users.
-
+```
 [general]
 externip = 192.168.1.61
 media_address=192.168.1.61
@@ -70,8 +68,10 @@ host=dynamic
 secret=test123
 nat=force_rport,comedia
 
-extensions.conf
+```
 
+### extensions.conf
+```
 [globals]
 
 [general]
@@ -81,8 +81,10 @@ exten => _XX,1,Dial(SIP/${EXTEN})
 
 [phones]
 include => internal
-httpd.conf
+```
 
+### httpd.conf
+```
 ;http.conf
 [general]
 enabled=yes
@@ -93,29 +95,36 @@ tlsbindaddr=0.0.0.0:8089 ; Replace this with your IP address
 tlscertfile=/etc/asterisk/keys/asterisk.pem
 tlsprivatekey=/etc/asterisk/keys/asterisk.key
 enablestatic=yes
-modules.conf
+```
 
+### modules.conf
+```
 [modules]
 autoload=yes
-rtp.conf
+```
 
+### rtp.conf
+```
 [general]
 rtpstart=10000
 rtpend=10010
-Android
+```
 
-Download and install the Android app from the releases page of this repository
-Follow the onboarding wizard
-HINT: give your android phone a static ip-address, it will make things easier in the end
-Once it is running, you can go to the url provided by DoorDroid (e.g. http://192.168.1.30:8060). There are several other urls's you can use:
-/status gives current status from the DoorDroid app
-/call calls the default user setup in DoorDroid
-/camera/still takes a still camera picture
-/camera/feed shows the video feed which can be embedded in HomeAssistant
-HomeAssistant
+# Android
+* Download and install the Android app from the releases page of this repository
+* Follow the onboarding wizard
+* HINT: give your android phone a static ip-address, it will make things easier in the end
+* Once it is running, you can go to the url provided by DoorDroid (e.g. http://192.168.1.30:8060). There are several other urls's you can use:
+  * `/status` gives current status from the DoorDroid app
+  * `/call` calls the default user setup in DoorDroid
+  * `/camera/still` takes a still camera picture
+  * `/camera/feed` shows the video feed which can be embedded in HomeAssistant
 
-Add the lovelace scripts found in the homeassistant folder of this repository
-Add them to your lovelace custom resources:
+
+# HomeAssistant
+* Add the lovelace scripts found in the homeassistant folder of this repository
+* Add them to your lovelace custom resources:
+```
 resources:
   - type: js
     url: /local/doordroid/jssip-3.3.6.min.js
@@ -123,7 +132,9 @@ resources:
     url: /local/doordroid/doordroid-card.js?v=0.0.1
   - type: js
     url: /local/lovelace-browser-commander/browser-commander.js?v=0.0.1
-configure your DoorDroid card as follows:
+```
+* configure your DoorDroid card as follows:
+```
   - cards:
       - camera_entity: camera.doorbell_camera
         sip_settings:
@@ -134,3 +145,5 @@ configure your DoorDroid card as follows:
         title: null
         type: 'custom:doordroid-card'
     title: DoorDroid
+
+```%
